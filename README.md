@@ -1,5 +1,5 @@
 <div align="center">
-  <h1>🎟️ QR Check-in Sistemi</h1>
+  <h1>🎟️ QR Check-in App</h1>
   <p>Etkinlikleriniz için hızlı, güvenli ve kolay QR kod tabanlı katılım takip uygulaması.</p>
   
   <br />
