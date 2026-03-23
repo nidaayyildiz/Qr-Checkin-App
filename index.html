@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Check-in Sistemi</title>
+
+  <!-- Harici kütüphaneler (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js"></script>
+
+  <!-- Design system -->
+  <link rel="stylesheet" href="src/styles/main.css">
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     EKRAN 1 — ANA SAYFA
+════════════════════════════════════════ -->
+<div id="screen-home" class="screen">
+  <div class="home-logo" style="display: flex; align-items: center; justify-content: center; gap: 12px; color: black;">
+    <svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+    </svg>
+    <svg width="1.2em" height="1.2em" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M22 10V6c0-1.11-.9-2-2-2H4c-1.1 0-1.99.89-1.99 2v4c1.1 0 1.99.9 1.99 2s-.89 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2zm-2 7.74c-1.53-.82-2.5-2.4-2.5-4.24 0-1.84.97-3.42 2.5-4.24V6H4v1.26c1.53.82 2.5 2.4 2.5 4.24 0 1.84-.97 3.42-2.5 4.24V18h16v-1.26z"/>
+      <path d="M8 8h2v2H8z M14 8h2v2h-2z M10 10h2v2h-2z M12 10h2v2h-2z M8 12h2v2H8z M12 12h2v2h-2z M14 12h2v2h-2z M8 14h2v2H8z M10 14h2v2h-2z M14 14h2v2h-2z"/>
+    </svg>
+  </div>
+  <div>
+    <h1 class="home-title">QR Check-in</h1>
+    <p class="home-sub">Etkinlik · Katılımcı · Takip</p>
+  </div>
+  <div class="home-actions">
+    <button class="btn" onclick="App.showScreen('organizer')">
+      🗂 Organizatör Paneli
+    </button>
+    <button class="btn btn--outline" onclick="App.showScreen('checkin')">
+      📷 Check-in Ekranı
+    </button>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     EKRAN 2 — ORGANİZATÖR PANELİ
+════════════════════════════════════════ -->
+<div id="screen-organizer" class="screen">
+
+  <!-- Üst bar -->
+  <div class="screen-header">
+    <button class="btn btn--ghost" onclick="App.showScreen('home')">← Geri</button>
+    <h2>Organizatör Paneli</h2>
+    <div style="display:flex;gap:.5rem;margin-left:auto">
+      <button class="btn btn--sm btn--outline" onclick="App.exportJSON()" title="Yedek al">⬇ Yedek</button>
+      <label class="btn btn--sm btn--outline" title="Yedek yükle" style="cursor:pointer">
+        ⬆ Yükle
+        <input type="file" accept=".json" style="display:none" onchange="App.importJSON(event)">
+      </label>
+    </div>
+  </div>
+
+  <!-- Sekmeler -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="events"    onclick="App.showTab('events')">Etkinlikler</button>
+    <button class="tab-btn"        data-tab="attendees" onclick="App.showTab('attendees')">Katılımcılar</button>
+    <button class="tab-btn"        data-tab="dashboard" onclick="App.showTab('dashboard')">Dashboard</button>
+  </div>
+
+  <!-- ── Sekme: Etkinlikler ── -->
+  <div id="tab-events" class="tab-panel active">
+
+    <div class="card">
+      <p class="card__title">Yeni Etkinlik Oluştur</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="evt-name">Etkinlik Adı *</label>
+          <input type="text" id="evt-name" placeholder="Teknoloji Zirvesi 2026">
+        </div>
+        <div class="form-group">
+          <label for="evt-date">Tarih *</label>
+          <input type="date" id="evt-date">
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:.9rem">
+        <label for="evt-desc">Açıklama</label>
+        <textarea id="evt-desc" placeholder="Kısa bir açıklama..."></textarea>
+      </div>
+      <button class="btn btn--full" onclick="App.createEvent()">+ Etkinlik Oluştur</button>
+    </div>
+
+    <div id="event-list"></div>
+  </div>
+
+  <!-- ── Sekme: Katılımcılar ── -->
+  <div id="tab-attendees" class="tab-panel">
+
+    <div class="attendee-header">
+      <div>
+        <h3 id="attendee-event-title">Etkinlik Seçilmedi</h3>
+        <p class="attendee-header__meta" id="attendee-event-date"></p>
+      </div>
+      <span id="attendee-summary" class="attendee-header__meta"></span>
+    </div>
+
+    <div class="card">
+      <p class="card__title">Katılımcı Ekle</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="att-name">Ad Soyad *</label>
+          <input type="text" id="att-name" placeholder="nida">
+        </div>
+        <div class="form-group">
+          <label for="att-email">E-posta</label>
+          <input type="email" id="att-email" placeholder="nida@example.com">
+        </div>
+      </div>
+      <div style="display:flex;gap:.7rem;margin-top:.9rem">
+        <button class="btn" style="flex:1" onclick="App.addAttendee()">+ Ekle</button>
+        <button class="btn btn--outline" onclick="App.downloadAllQRs()">⬇ Tümünü İndir</button>
+      </div>
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ad Soyad</th>
+              <th>E-posta</th>
+              <th>QR</th>
+              <th>Check-in</th>
+              <th>Saat</th>
+              <th>İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="attendee-list"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Sekme: Dashboard ── -->
+  <div id="tab-dashboard" class="tab-panel">
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-card__value" id="stat-events">0</div>
+        <div class="stat-card__label">Etkinlik</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__value" id="stat-attendees">0</div>
+        <div class="stat-card__label">Katılımcı</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__value" id="stat-checkins">0</div>
+        <div class="stat-card__label">Check-in</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__value" id="stat-pct">0%</div>
+        <div class="stat-card__label">Katılım Oranı</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="card__title">Son Check-in'ler</p>
+      <div id="recent-checkins"></div>
+    </div>
+  </div>
+
+</div><!-- /screen-organizer -->
+
+
+<!-- ════════════════════════════════════════
+     EKRAN 3 — CHECK-IN
+════════════════════════════════════════ -->
+<div id="screen-checkin" class="screen">
+
+  <div class="screen-header" style="width:100%">
+    <button class="btn btn--ghost" onclick="App.showScreen('home')">← Geri</button>
+    <h2>Check-in Ekranı</h2>
+  </div>
+
+  <button class="btn btn--full" id="checkin-camera-btn" onclick="App.toggleCamera()">
+    📷 Kamera ile Tara
+  </button>
+
+  <!-- Kamera görüntüsü -->
+  <div id="checkin-video-wrap" style="width:100%">
+    <video id="checkin-video" autoplay playsinline muted></video>
+    <div class="scan-overlay">
+      <div class="scan-frame"></div>
+    </div>
+  </div>
+
+  <div class="divider" style="width:100%">veya görsel yükle</div>
+
+  <!-- Dosyadan tara -->
+  <div class="scan-drop" style="width:100%">
+    <input type="file" accept="image/*" onchange="App.scanFromFile(event)">
+    <div class="scan-drop__icon">🖼️</div>
+    <p><strong>Tıkla</strong> veya dosyayı sürükle bırak</p>
+    <p style="margin-top:.3rem;font-size:.72rem">PNG, JPG, WEBP desteklenir</p>
+  </div>
+
+  <!-- Check-in sonuç overlay -->
+  <div class="checkin-result" id="checkin-result">
+    <div class="result-icon" id="result-icon"></div>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-sub" id="result-sub"></div>
+  </div>
+
+</div><!-- /screen-checkin -->
+
+
+<!-- ════════════════════════════════════════
+     EKRAN 4 — QR MODAL (GÖRÜNTÜLEME)
+════════════════════════════════════════ -->
+<div class="qr-modal" id="qr-modal">
+  <div class="qr-modal__backdrop" onclick="App.closeQRModal()"></div>
+  <div class="qr-modal__content">
+    <div class="qr-modal__header">
+      <h3 id="qr-modal-title">QR Kod</h3>
+      <button class="btn btn--ghost" onclick="App.closeQRModal()">✕</button>
+    </div>
+    <div class="qr-modal__body" id="qr-modal-body">
+      <!-- QR kodu buraya çizilecek -->
+    </div>
+    <div class="qr-modal__footer">
+      <button class="btn" id="qr-modal-download-btn">⬇ İndir</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     GLOBAL: Toast bildirimi
+════════════════════════════════════════ -->
+<div class="toast" id="toast"></div>
+
+
+<!-- App modülü (ES module) -->
+<script type="module" src="src/app.js"></script>
+
+</body>
+</html>
